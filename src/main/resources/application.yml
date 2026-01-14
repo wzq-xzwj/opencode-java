@@ -1,0 +1,112 @@
+spring:
+  application:
+    name: opencode-java
+
+  datasource:
+    url: jdbc:sqlite:${user.home}/.opencode/opencode.db
+    driver-class-name: org.sqlite.JDBC
+    username:
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+        format_sql: true
+    show-sql: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 4096
+  servlet:
+    context-path: /
+
+logging:
+  level:
+    ai.opencode: DEBUG
+    org.springframework.web: INFO
+    org.hibernate: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+opencode:
+  default-provider: openai
+  default-model: gpt-4
+  directories:
+    - ${user.dir}
+
+  providers:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: https://api.openai.com/v1
+      models:
+        gpt-4:
+          id: gpt-4
+          name: GPT-4
+          provider: openai
+          limits:
+            context: 128000
+            output: 32000
+          cost:
+            input: 0.03
+            output: 0.06
+        gpt-3.5-turbo:
+          id: gpt-3.5-turbo
+          name: GPT-3.5 Turbo
+          provider: openai
+          limits:
+            context: 16385
+            output: 4096
+          cost:
+            input: 0.0015
+            output: 0.002
+
+  agents:
+    build:
+      name: build
+      mode: primary
+      temperature: 0.7
+      permission:
+        "*": allow
+        question: allow
+        plan_enter: allow
+
+    general:
+      name: general
+      description: General-purpose agent for researching complex questions and executing multi-step tasks.
+      mode: subagent
+      permission:
+        "*": allow
+        todoread: deny
+        todowrite: deny
+
+    explore:
+      name: explore
+      description: Fast agent specialized for exploring codebases.
+      mode: subagent
+      permission:
+        "*": deny
+        grep: allow
+        glob: allow
+        bash: allow
+        read: allow
+
+  permissions:
+    "*": allow
+    doom_loop: ask
+    external_directory:
+      "*": ask
+    question: deny
+    plan_enter: deny
+    plan_exit: deny
+    read:
+      "*": allow
+      "*.env": ask
+      "*.env.*": ask
+      "*.env.example": allow
