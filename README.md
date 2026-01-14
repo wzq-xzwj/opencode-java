@@ -14,7 +14,7 @@ Java原生实现的OpenCode核心功能，提供与OpenCode兼容的HTTP API。
 
 ### 环境要求
 
-- Java 17+
+- Java 1.8
 - Maven 3.6+
 - OpenAI API密钥（可选）
 
